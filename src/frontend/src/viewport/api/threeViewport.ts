@@ -39,6 +39,7 @@ import {rangeBounds} from "@/utils/bboxSelection/rangeBounds";
 import {ancestorChain, buildTreeIndices, type TreeIndices} from "@/utils/tree_view/treeGraph";
 import type {TreeNodeData} from "@/components/tree_view/CustomNode";
 import {modelBox, type ObjectRef, type ObjectVisibilityReader, type SelectedObjectBox, type SetSelectionOptions, type ViewportApi} from "./viewportApi";
+import {ensureViewportInput} from "@/viewport/input";
 
 /** The GLB node that draws `ref`: the caller's, or the Scene tree row's. */
 const nodeOf = (ref: ObjectRef): string | null | undefined =>
@@ -194,6 +195,11 @@ export interface ThreeViewportHandles {
     scene: THREE.Scene;
     camera: THREE.PerspectiveCamera;
     controls: CameraControls | OrbitControls;
+    /** The element every layered canvas (the three.js/WebGL one, and the adacpp WebGPU one when
+     *  that renderer mirrors this scene) is mounted into -- ThreeCanvas.tsx's `containerRef`.
+     *  Optional only so an existing test construction with a bare `{scene, camera, controls}`
+     *  (no DOM) keeps compiling; `elements()` is simply absent without it. */
+    container?: HTMLElement;
 }
 
 /** The viewport interface over the three.js scene, camera and controls of one mounted canvas. */
@@ -204,6 +210,12 @@ export function createThreeViewport(h: ThreeViewportHandles): ViewportApi {
     return {
         kind: "three",
         unavailable: () => null,
+        // The element the view fills, and the one its clicks arrive on (viewport/input.ts's
+        // input surface, the same element setupControls/ensureViewportInput already use) -- for
+        // a feature that draws its OWN canvas outside this viewport and must sit behind every
+        // layered canvas already mounted in `container` (e.g. a linked ocean/environment layer).
+        // Absent when this viewport was built with no `container` (an older or DOM-less caller).
+        ...(h.container ? {elements: () => ({view: h.container as HTMLElement, input: ensureViewportInput(h.container as HTMLElement)})} : {}),
         selectionCount: () => {
             let n = 0;
             for (const ids of useSelectedObjectStore.getState().selectedObjects.values()) n += ids.size;

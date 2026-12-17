@@ -168,7 +168,7 @@ const ThreeCanvas: React.FC = () => {
         // Perspective or orthographic, as the projection setting says (orthographicProjection.ts).
         const orthoView = installOrthographicView(scene, camera, () => controlsTarget(controlsRef.current), requestRender);
         // This canvas is the viewport commands, keys and panels talk to (viewport/api).
-        const releaseViewport = setActiveViewport(createThreeViewport({scene, camera, controls}));
+        const releaseViewport = setActiveViewport(createThreeViewport({scene, camera, controls, container: containerRef.current}));
         // A loaded model's moving parts play on the playback clock, from whichever viewport is up.
         bindModelAnimationTrack();
         // Which button, modifier, wheel and gesture does what: the user's mapping, kept live.

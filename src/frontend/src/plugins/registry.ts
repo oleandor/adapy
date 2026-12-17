@@ -889,7 +889,12 @@ export type { SelectedObjectBox } from "@/viewport/api/viewportApi";
 //          re-installed). `registerJobFinisher(kind, fn, owner?)` takes an owner for that; one
 //          registered without an owner is replaced by nothing. A plugin that needs to know asks
 //          for the return value (`undefined` on an older core).
-export const PLUGIN_API_VERSION = "1.49.0";
+//   1.50.0 Kept in step with VIEWER_CORE_API_VERSION's own 1.50.0 (`useAppearanceStore`,
+//          `useSectionStore` and the camera-snapshot pair on `@/viewer-core/scene`): no plugin-slot
+//          change of its own, but the two version numbers move together (enforced by
+//          `pluginTimeline.test.ts` and the facade version tests), so a feature that lands on only
+//          one facade still bumps both.
+export const PLUGIN_API_VERSION = "1.50.0";
 
 /** What the Simulations panel writes on a run's open-result button. */
 export function openResultButtonLabel(

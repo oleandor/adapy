@@ -923,7 +923,18 @@
 //          it keeps today's `adapy-default`-only behaviour.
 //   1.49.0 Registry ownership (see PLUGIN_API_VERSION's 1.49.0 note): commands, viewport HUDs and
 //          job finishers stay with the owner that registered them.
-export const VIEWER_CORE_API_VERSION = "1.49.0";
+//   1.50.0 On `@/viewer-core/scene`, for a shell feature that draws its own canvas behind the
+//          viewer's and must follow it (first use: an ocean/environment layer prototype):
+//          `useAppearanceStore` (+ `AppearanceSettings` / `AppearanceState` / `ToneMappingSetting`)
+//          -- the background colour and the native viewport's post settings (tone mapping, bloom,
+//          exposure), so a follower can read or, while it is on, temporarily override them (and
+//          restore what it found); `useSectionStore` (+ `SectionPlane`) -- add, move and remove
+//          section planes programmatically, e.g. a cut at a fixed Z kept above; and
+//          `currentCameraSnapshot` / `subscribeCameraChange` (+ `CameraSnapshot`) -- the active
+//          viewport's camera (eye, target, up, fovDeg), read-only. All additive; a shell built
+//          against an older core simply does not see these three exports (`"useAppearanceStore" in
+//          facade` or a `coreApiRange` check), and has no ocean toggle to show.
+export const VIEWER_CORE_API_VERSION = "1.50.0";
 
 // ---------------------------------------------------------------------------
 // Plugin declaration. `registerPlugin` is how a package announces itself —

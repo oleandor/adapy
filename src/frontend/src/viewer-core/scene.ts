@@ -244,3 +244,26 @@ export { massIncluded, massTakeoffNow, useMassOverlayStore } from "@/state/massS
 export { MASS_CATEGORY_DEFS } from "@/utils/scene/massTakeoff";
 export type { MassCategoryKey, MassCategoryResult, MassTakeoffResult } from "@/utils/scene/massTakeoff";
 export { formatLength } from "@/components/viewer/cellbuilder/cellDimensions";
+
+// ---------------------------------------------------------------------------
+// 1.50.0. A follower that draws OUTSIDE the viewport's own renderer -- its own
+// canvas, its own GPU device -- and must track the active viewport: an ocean
+// or other environment layer kept behind the viewer canvas, a linked scene
+// camera on a second screen, a picture-in-picture. Three leaves:
+//   - the background colour and the native (adacpp WebGPU) viewport's post
+//     settings, so a follower can match them (or ask for them off while it
+//     draws, e.g. to keep a plain background colour exact for its own
+//     compositing -- see cameraSync.ts's module comment for why a follower
+//     needs this rather than real alpha transparency, for now);
+//   - the section planes, so a follower can add its own (e.g. a cut at a
+//     still-water level) without disturbing the user's;
+//   - the active viewport's camera, read-only, in the shape a follower needs
+//     to build its own view/projection -- without the whole `ViewportApi`
+//     surface (selection, undo, picking, ...) that is not its business.
+// ---------------------------------------------------------------------------
+export { useAppearanceStore } from "@/state/appearanceStore";
+export type { AppearanceSettings, AppearanceState, ToneMappingSetting } from "@/state/appearanceStore";
+export { useSectionStore } from "@/state/sectionStore";
+export type { SectionPlane } from "@/state/sectionStore";
+export { currentCameraSnapshot, subscribeCameraChange } from "@/viewport/api/cameraSync";
+export type { CameraSnapshot } from "@/viewport/api/cameraSync";

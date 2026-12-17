@@ -249,7 +249,7 @@ export { formatLength } from "@/components/viewer/cellbuilder/cellDimensions";
 // 1.50.0. A follower that draws OUTSIDE the viewport's own renderer -- its own
 // canvas, its own GPU device -- and must track the active viewport: an ocean
 // or other environment layer kept behind the viewer canvas, a linked scene
-// camera on a second screen, a picture-in-picture. Three leaves:
+// camera on a second screen, a picture-in-picture. Four leaves:
 //   - the background colour and the native (adacpp WebGPU) viewport's post
 //     settings, so a follower can match them (or ask for them off while it
 //     draws, e.g. to keep a plain background colour exact for its own
@@ -259,11 +259,16 @@ export { formatLength } from "@/components/viewer/cellbuilder/cellDimensions";
 //     still-water level) without disturbing the user's;
 //   - the active viewport's camera, read-only, in the shape a follower needs
 //     to build its own view/projection -- without the whole `ViewportApi`
-//     surface (selection, undo, picking, ...) that is not its business.
+//     surface (selection, undo, picking, ...) that is not its business;
+//   - the element the active viewport's view fills (`currentViewElements`),
+//     so a follower inserts its own canvas as a DOM sibling in the right
+//     stacking context (before the viewport's own canvas, its first child)
+//     instead of guessing at page position with `position: fixed`. Re-exports
+//     `ViewportApi.elements`, already used in-tree by the cell builder.
 // ---------------------------------------------------------------------------
 export { useAppearanceStore } from "@/state/appearanceStore";
 export type { AppearanceSettings, AppearanceState, ToneMappingSetting } from "@/state/appearanceStore";
 export { useSectionStore } from "@/state/sectionStore";
 export type { SectionPlane } from "@/state/sectionStore";
-export { currentCameraSnapshot, subscribeCameraChange } from "@/viewport/api/cameraSync";
+export { currentCameraSnapshot, subscribeCameraChange, currentViewElements } from "@/viewport/api/cameraSync";
 export type { CameraSnapshot } from "@/viewport/api/cameraSync";

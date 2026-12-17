@@ -929,11 +929,14 @@
 //          -- the background colour and the native viewport's post settings (tone mapping, bloom,
 //          exposure), so a follower can read or, while it is on, temporarily override them (and
 //          restore what it found); `useSectionStore` (+ `SectionPlane`) -- add, move and remove
-//          section planes programmatically, e.g. a cut at a fixed Z kept above; and
+//          section planes programmatically, e.g. a cut at a fixed Z kept above;
 //          `currentCameraSnapshot` / `subscribeCameraChange` (+ `CameraSnapshot`) -- the active
-//          viewport's camera (eye, target, up, fovDeg), read-only. All additive; a shell built
-//          against an older core simply does not see these three exports (`"useAppearanceStore" in
-//          facade` or a `coreApiRange` check), and has no ocean toggle to show.
+//          viewport's camera (eye, target, up, fovDeg), read-only; and `currentViewElements` --
+//          the element the active viewport's view fills, to insert a follower's own canvas as a
+//          DOM sibling in the right stacking context (re-exports `ViewportApi.elements`, already
+//          used in-tree by the cell builder). All additive; a shell built against an older core
+//          simply does not see these exports (`"useAppearanceStore" in facade` or a
+//          `coreApiRange` check), and has no ocean toggle to show.
 export const VIEWER_CORE_API_VERSION = "1.50.0";
 
 // ---------------------------------------------------------------------------

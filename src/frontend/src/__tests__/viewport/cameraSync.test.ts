@@ -1,11 +1,11 @@
-// `currentCameraSnapshot` / `subscribeCameraChange` (viewport/api/cameraSync.ts): a follower's
-// read-only window onto the active viewport's camera, without the whole `ViewportApi` surface.
+// `currentCameraSnapshot` / `subscribeCameraChange` / `currentViewElements` (viewport/api/cameraSync.ts):
+// a follower's read-only window onto the active viewport, without the whole `ViewportApi` surface.
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
 const { setActiveViewport } = await import("@/viewport/api/viewportApi");
-const { currentCameraSnapshot, subscribeCameraChange } = await import("@/viewport/api/cameraSync");
+const { currentCameraSnapshot, subscribeCameraChange, currentViewElements } = await import("@/viewport/api/cameraSync");
 
 type Api = Parameters<typeof setActiveViewport>[0];
 
@@ -61,4 +61,24 @@ test("subscribeCameraChange is a harmless no-op with no active viewport", () => 
   });
   assert.equal(typeof off, "function");
   off(); // must not throw
+});
+
+test("currentViewElements is null with no active viewport, or one that does not implement it", () => {
+  assert.equal(currentViewElements(), null);
+  const release = setActiveViewport({ cameraPose: () => null } as unknown as Api);
+  try {
+    assert.equal(currentViewElements(), null, "the three.js viewport has no elements() of its own");
+  } finally {
+    release();
+  }
+});
+
+test("currentViewElements reads the active viewport's view/input pair", () => {
+  const els = { view: {} as HTMLElement, input: {} as HTMLElement };
+  const release = setActiveViewport({ cameraPose: () => null, elements: () => els } as unknown as Api);
+  try {
+    assert.equal(currentViewElements(), els);
+  } finally {
+    release();
+  }
 });

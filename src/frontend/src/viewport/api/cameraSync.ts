@@ -1,7 +1,8 @@
-// A read-only camera snapshot for a feature that draws OUTSIDE the viewport's own renderer (a
-// linked external canvas: e.g. an ocean/environment layer with its own WebGPU device) and must
-// follow the active viewport's camera every frame, without depending on the whole `ViewportApi`
-// surface (selection, undo, picking, ...) that `activeViewport()` hands a viewport-internal caller.
+// A read-only window onto the active viewport -- its camera, and the element its view fills --
+// for a feature that draws OUTSIDE the viewport's own renderer (a linked external canvas: e.g. an
+// ocean/environment layer with its own WebGPU device) and must follow it every frame, without
+// depending on the whole `ViewportApi` surface (selection, undo, picking, ...) that
+// `activeViewport()` hands a viewport-internal caller.
 //
 // Z-up, metres, degrees -- the active viewport's own convention (`ViewportCameraPose`). A caller
 // in a Y-up world (most WebGPU demos, including the ones this seam was added for) swaps axes
@@ -36,4 +37,15 @@ export function currentCameraSnapshot(): CameraSnapshot | null {
  *  already redraws continuously (an animated environment). */
 export function subscribeCameraChange(listener: () => void): () => void {
     return activeViewport()?.onCameraChange(listener) ?? (() => {});
+}
+
+/** The element the active viewport's view fills -- what `ViewportApi.elements` already gives
+ *  in-tree code that draws a scene of its own through the viewport (the cell builder,
+ *  components/viewer/cellbuilder/nativeViewHost.ts). A follower outside the viewport (an ocean
+ *  layer's own canvas) inserts itself as a DOM sibling here, BEFORE the viewport's own canvas
+ *  (its first child): same stacking context, no z-index juggling, no new seam beyond re-exporting
+ *  what already exists. Null when there is no active viewport, or it draws no such element (the
+ *  three.js viewport keeps its own scene and does not implement `elements`). */
+export function currentViewElements(): {view: HTMLElement; input: HTMLElement} | null {
+    return activeViewport()?.elements?.() ?? null;
 }
